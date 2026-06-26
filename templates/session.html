@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Live Session — AttendancePro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/style.css" />
+    <style>
+      body {
+        background: var(--black);
+        min-height: 100vh;
+      }
+      .topbar {
+        height: 62px;
+        background: var(--surface-0);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 32px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+      .topbar-wordmark {
+        font-family: "Outfit", sans-serif;
+        font-size: 1.05rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+      .topbar-wordmark span {
+        color: var(--gold-bright);
+      }
+      .topbar-divider {
+        width: 1px;
+        height: 18px;
+        background: var(--border-mid);
+      }
+      .live-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 12px;
+        background: rgba(48, 209, 88, 0.1);
+        border: 1px solid rgba(48, 209, 88, 0.2);
+        border-radius: 99px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--success);
+      }
+      .session-layout {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        min-height: calc(100vh - 62px);
+      }
+      .ctrl-panel {
+        background: var(--surface-0);
+        border-right: 1px solid var(--border);
+        padding: 28px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+      .session-info {
+        padding-bottom: 22px;
+        border-bottom: 1px solid var(--border);
+      }
+      .session-info h2 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 12px;
+      }
+      .meta-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.86rem;
+        color: var(--text-secondary);
+        margin-bottom: 5px;
+      }
+      .scan-group h6 {
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text-tertiary);
+        margin-bottom: 12px;
+      }
+      .scan-btn {
+        width: 100%;
+        padding: 14px 16px;
+        justify-content: center;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+      }
+      .scan-btn-random {
+        background: var(--surface-2);
+        border: 1px solid var(--border-mid);
+        color: var(--info);
+        border-radius: var(--radius-md);
+      }
+      .logic-card {
+        background: var(--surface-1);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 18px 16px;
+      }
+      .session-main {
+        padding: 32px 36px;
+        overflow-y: auto;
+      }
+      .table-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: 22px;
+      }
+      .roster-wrap {
+        background: var(--surface-1);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+      }
+      .row-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 7px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Outfit", sans-serif;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--text-tertiary);
+        flex-shrink: 0;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .scan-result {
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 10px;
+        border: 1px solid transparent;
+      }
+      .scan-result.success {
+        background: rgba(48, 209, 88, 0.1);
+        color: var(--success);
+        border-color: rgba(48, 209, 88, 0.2);
+      }
+      .scan-result.error {
+        background: rgba(255, 69, 58, 0.1);
+        color: var(--danger);
+        border-color: rgba(255, 69, 58, 0.2);
+      }
+      .scan-result.loading {
+        background: var(--surface-2);
+        color: var(--text-secondary);
+      }
+    </style>
+  </head>
+  <body class="animate-in">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-wordmark">Attendance<span>Pro</span></div>
+        <div class="topbar-divider"></div>
+        <div class="live-badge"><span class="live-dot"></span>Live Session</div>
+      </div>
+      <a href="/dashboard" class="btn btn-ghost btn-sm">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" x2="9" y1="12" y2="12" />
+        </svg>
+        Exit Session
+      </a>
+    </header>
+
+    <div class="session-layout">
+      <aside class="ctrl-panel">
+        <div class="session-info animate-in delay-1">
+          <div class="eyebrow">Active Class</div>
+          <h2>{{ section.subject_name }}</h2>
+          {% if section.classroom %}
+          <div class="meta-item">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+            {{ section.classroom }}
+          </div>
+          {% endif %}
+          <div class="meta-item">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect width="18" height="18" x="3" y="4" rx="2" />
+              <line x1="16" x2="16" y1="2" y2="6" />
+              <line x1="8" x2="8" y1="2" y2="6" />
+              <line x1="3" x2="21" y1="10" y2="10" />
+            </svg>
+            Session ID — {{ session.id }}
+          </div>
+        </div>
+
+        <div class="scan-group animate-in delay-2">
+          <h6>Biometric Scan</h6>
+          <button
+            onclick="runScan('BASELINE')"
+            class="btn btn-primary scan-btn"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            Baseline Scan
+          </button>
+          <button
+            onclick="runScan('RANDOM')"
+            class="btn scan-btn-random scan-btn"
+            style="margin-bottom: 0"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+            >
+              <polyline points="16 3 21 3 21 8" />
+              <line x1="4" x2="21" y1="20" y2="3" />
+              <polyline points="21 16 21 21 16 21" />
+              <line x1="15" x2="21" y1="15" y2="21" />
+            </svg>
+            Random Scan
+          </button>
+          <div id="scan-status" style="margin-top: 12px"></div>
+        </div>
+
+        <div class="animate-in delay-3">
+          <div class="logic-card">
+            <div class="logic-card-title">Hybrid Attendance Logic</div>
+            <div class="logic-row">
+              <span>Baseline + Random</span
+              ><span class="pill pill-present">Present</span>
+            </div>
+            <div class="logic-row">
+              <span>Baseline only</span
+              ><span class="pill pill-early">Left Early</span>
+            </div>
+            <div class="logic-row">
+              <span>Random only</span><span class="pill pill-late">Late</span>
+            </div>
+            <div class="logic-row">
+              <span>Neither</span><span class="pill pill-absent">Absent</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-auto animate-in delay-4">
+          <form action="/session/end/{{ session.id }}" method="post">
+            <button type="submit" class="btn btn-danger btn-full">
+              End Session & Freeze
+            </button>
+          </form>
+        </div>
+      </aside>
+
+      <main class="session-main">
+        <div class="table-header animate-in">
+          <div>
+            <h3>Attendance Roster</h3>
+            <p class="page-subtitle" style="margin-top: 4px">
+              {{ students|length }} students enrolled in this session
+            </p>
+          </div>
+        </div>
+
+        <div class="roster-wrap animate-in delay-1">
+          <table class="ap-table">
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Roll No.</th>
+                <th style="text-align: right">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for student in students %}
+              <tr>
+                <td>
+                  <div class="flex items-center gap-3">
+                    <div class="row-avatar">{{ student.name[:2]|upper }}</div>
+                    <span style="font-weight: 500; font-size: 0.95rem"
+                      >{{ student.name }}</span
+                    >
+                  </div>
+                </td>
+                <td><code>{{ student.roll_number }}</code></td>
+                <td style="text-align: right">
+                  {% set status = final_status.get(student.id, "ABSENT") %} {%
+                  if status == "PRESENT" %}<span class="pill pill-present"
+                    >Present</span
+                  >
+                  {% elif status == "LATE" %}<span class="pill pill-late"
+                    >Late</span
+                  >
+                  {% elif status == "LEFT_EARLY" %}<span class="pill pill-early"
+                    >Left Early</span
+                  >
+                  {% else %}<span class="pill pill-absent">Absent</span>{% endif
+                  %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const SESSION_STATUS = {{ session.status | tojson }};
+
+      function toggleButtons(isLocked) {
+        document.querySelectorAll(".scan-btn").forEach((btn) => {
+          btn.disabled = isLocked;
+          btn.style.opacity = isLocked ? "0.6" : "";
+          btn.style.cursor = isLocked ? "not-allowed" : "";
+        });
+      }
+
+      if (SESSION_STATUS === "CLOSED") {
+        document.addEventListener("DOMContentLoaded", () => {
+          toggleButtons(true);
+          document.getElementById("scan-status").innerHTML =
+            `<div class="scan-result error">Session is closed. Scanning disabled.</div>`;
+        });
+      }
+
+      async function runScan(type) {
+        if (SESSION_STATUS === "CLOSED" || window.isScanning) return;
+        window.isScanning = true;
+        toggleButtons(true);
+
+        const el = document.getElementById("scan-status");
+
+        el.innerHTML = `
+          <div class="scan-result loading">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation:spin 1s linear infinite;flex-shrink:0">
+              <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+            </svg>
+            Scanning face…
+          </div>`;
+
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
+
+        try {
+          const r = await fetch(`/scan/{{ session.id }}/${type}`, {
+            signal: controller.signal,
+          });
+          clearTimeout(timeout);
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+
+          const d = await r.json();
+          if (d.status === "MATCH") {
+            el.innerHTML = `<div class="scan-result success">Matched: <strong>${d.name}</strong> &nbsp; <span style="opacity:0.55;font-size:0.8rem;">${(d.confidence * 100).toFixed(0)}% confidence</span></div>`;
+            setTimeout(() => location.reload(), 2000);
+          } else if (d.status === "ALREADY_MARKED") {
+            el.innerHTML = `<div class="scan-result loading">Already marked for this scan.</div>`;
+            setTimeout(() => location.reload(), 2000);
+          } else if (d.status === "UNKNOWN") {
+            el.innerHTML = `<div class="scan-result error">Unknown face detected. Entry logged.</div>`;
+          } else if (d.status === "NO_FACE") {
+            el.innerHTML = `<div class="scan-result error">No face detected. Look at camera.</div>`;
+          } else if (d.status === "MULTI_FACE") {
+            el.innerHTML = `<div class="scan-result error">Multiple faces detected. Scan one by one.</div>`;
+          } else if (d.status === "CAMERA_ERROR") {
+            el.innerHTML = `<div class="scan-result error">Camera access failed. Check permissions.</div>`;
+          } else if (d.status === "DB_ERROR") {
+            el.innerHTML = `<div class="scan-result error">Database error. Could not save attendance.</div>`;
+          } else if (d.status === "SESSION_CLOSED") {
+            el.innerHTML = `<div class="scan-result error">Session is closed.</div>`;
+          } else {
+            el.innerHTML = `<div class="scan-result error">${d.status.replaceAll("_", " ")} detected.</div>`;
+          }
+        } catch (err) {
+          el.innerHTML = `<div class="scan-result error">${err.name === "AbortError" ? "Request timeout" : "System error — check console/backend"}.</div>`;
+        } finally {
+          if (SESSION_STATUS !== "CLOSED") toggleButtons(false);
+          window.isScanning = false;
+        }
+      }
+    </script>
+  </body>
+</html>

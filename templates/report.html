@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Attendance Report — AttendancePro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/static/style.css" />
+    <style>
+      body {
+        background: var(--black);
+        min-height: 100vh;
+        padding: 60px 24px;
+        display: grid;
+        place-items: start center;
+      }
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(
+          ellipse 50% 40% at 50% 30%,
+          rgba(212, 160, 23, 0.04) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+      .report-wrap {
+        width: 100%;
+        max-width: 860px;
+      }
+      .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        text-decoration: none;
+        margin-bottom: 24px;
+        transition: color 0.2s;
+      }
+      .back-link:hover {
+        color: var(--text-primary);
+      }
+
+      .report-card {
+        background: var(--surface-1);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-xl);
+        overflow: hidden;
+      }
+      .report-header {
+        padding: 36px 40px 28px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+      }
+      .report-header-left .gold-bar {
+        display: block;
+        width: 28px;
+        height: 3px;
+        background: var(--gold);
+        border-radius: 2px;
+        margin-bottom: 16px;
+      }
+      .report-header-left h1 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        margin-bottom: 8px;
+      }
+      .report-meta {
+        display: flex;
+        gap: 20px;
+        flex-wrap: wrap;
+      }
+      .report-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.84rem;
+        color: var(--text-secondary);
+      }
+      .report-meta-item svg {
+        opacity: 0.45;
+        flex-shrink: 0;
+      }
+
+      .report-body {
+        padding: 0;
+      }
+
+      /* Summary strip */
+      .summary-strip {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        border-bottom: 1px solid var(--border);
+      }
+      .summary-item {
+        padding: 20px 28px;
+        border-right: 1px solid var(--border);
+        text-align: center;
+      }
+      .summary-item:last-child {
+        border-right: none;
+      }
+      .summary-item .s-count {
+        font-family: "Outfit", sans-serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        line-height: 1;
+        margin-bottom: 5px;
+      }
+      .summary-item .s-label {
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-tertiary);
+      }
+
+      .report-table-wrap {
+        padding: 0;
+      }
+
+      .report-footer {
+        padding: 20px 40px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .report-footer-note {
+        font-size: 0.8rem;
+        color: var(--text-tertiary);
+      }
+    </style>
+  </head>
+  <body class="animate-in">
+    <div class="report-wrap">
+      <a href="/dashboard" class="back-link">
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+        Back to Dashboard
+      </a>
+
+      <div class="report-card">
+        <!-- Header -->
+        <div class="report-header">
+          <div class="report-header-left">
+            <span class="gold-bar"></span>
+            <div class="eyebrow">Attendance Finalized</div>
+            <h1>{{ section.subject_name }}</h1>
+            <div class="report-meta">
+              <div class="report-meta-item">
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                {{ section.faculty_name }}
+              </div>
+              <div class="report-meta-item">
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <rect width="18" height="18" x="3" y="4" rx="2" />
+                  <line x1="16" x2="16" y1="2" y2="6" />
+                  <line x1="8" x2="8" y1="2" y2="6" />
+                  <line x1="3" x2="21" y1="10" y2="10" />
+                </svg>
+                {{ session.date }}
+              </div>
+              <div class="report-meta-item">
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                Session #{{ session.id }}
+              </div>
+            </div>
+          </div>
+          <a href="/export/{{ session.id }}" class="btn btn-primary">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" x2="12" y1="15" y2="3" />
+            </svg>
+            Export CSV
+          </a>
+        </div>
+
+        <!-- Summary Strip -->
+        <div class="summary-strip">
+          <div class="summary-item">
+            <div class="s-count" style="color: var(--success)">
+              {{ report | selectattr('status', 'equalto', 'PRESENT') | list |
+              length }}
+            </div>
+            <div class="s-label">Present</div>
+          </div>
+          <div class="summary-item">
+            <div class="s-count" style="color: var(--danger)">
+              {{ report | selectattr('status', 'equalto', 'ABSENT') | list |
+              length }}
+            </div>
+            <div class="s-label">Absent</div>
+          </div>
+          <div class="summary-item">
+            <div class="s-count" style="color: var(--warning)">
+              {{ report | selectattr('status', 'equalto', 'LATE') | list |
+              length }}
+            </div>
+            <div class="s-label">Late</div>
+          </div>
+          <div class="summary-item">
+            <div class="s-count" style="color: var(--info)">
+              {{ report | selectattr('status', 'equalto', 'LEFT_EARLY') | list |
+              length }}
+            </div>
+            <div class="s-label">Left Early</div>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="report-table-wrap">
+          <table class="ap-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Student Name</th>
+                <th>Roll Number</th>
+                <th style="text-align: right">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in report %}
+              <tr>
+                <td
+                  style="
+                    color: var(--text-tertiary);
+                    font-size: 0.82rem;
+                    width: 48px;
+                  "
+                >
+                  {{ loop.index }}
+                </td>
+                <td style="font-weight: 500">{{ item.name }}</td>
+                <td><code>{{ item.roll }}</code></td>
+                <td style="text-align: right">
+                  {% if item.status == 'PRESENT' %}
+                  <span class="pill pill-present">Present</span>
+                  {% elif item.status == 'ABSENT' %}
+                  <span class="pill pill-absent">Absent</span>
+                  {% elif item.status == 'LATE' %}
+                  <span class="pill pill-late">Late</span>
+                  {% elif item.status == 'LEFT_EARLY' %}
+                  <span class="pill pill-early">Left Early</span>
+                  {% else %}
+                  <span class="pill pill-absent">{{ item.status }}</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Footer -->
+        <div class="report-footer">
+          <span class="report-footer-note">
+            Total {{ report | length }} students &nbsp;·&nbsp; Generated by
+            AttendancePro
+          </span>
+          <a href="/dashboard" class="btn btn-ghost btn-sm"
+            >Back to Dashboard</a
+          >
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
